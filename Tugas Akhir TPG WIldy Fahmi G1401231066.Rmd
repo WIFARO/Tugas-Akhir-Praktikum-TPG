@@ -1,0 +1,80 @@
+---
+title: "TPG Praktikum Tugas Akhir"
+author: "Wildy Fahmi Rosyidi G1401231066"
+date: "2025-12-16"
+output: html_document
+---
+
+```{r}
+library(FactoMineR)
+library(factoextra)
+library(gplots)
+```
+
+## Membangkitkan data
+
+Akan dilakukan analisis korespondensi antara beberapa status pekerjaan dan beberapa genre film. Data yang digunakan merupakan data bangkitan, dan data yang dipanggil berjumlah 200 data.
+
+```{r}
+set.seed(123) 
+
+d1 <- data.frame(
+  Pekerjaan = rep("Mahasiswa", 60),
+  Genre = sample(c("Horror", "Action", "Drama", "Sci-Fi"), 60, replace=T, prob=c(0.7, 0.1, 0.1, 0.1))
+)
+
+d2 <- data.frame(
+  Pekerjaan = rep("Pensiunan", 40),
+  Genre = sample(c("Horror", "Action", "Drama", "Sci-Fi"), 40, replace=T, prob=c(0.05, 0.05, 0.8, 0.1))
+)
+
+d3 <- data.frame(
+  Pekerjaan = rep("Karyawan", 50),
+  Genre = sample(c("Horror", "Action", "Drama", "Sci-Fi"), 50, replace=T, prob=c(0.1, 0.2, 0.1, 0.6))
+)
+
+d4 <- data.frame(
+  Pekerjaan = rep("Freelancer", 50),
+  Genre = sample(c("Horror", "Action", "Drama", "Sci-Fi"), 50, replace=T, prob=c(0.1, 0.6, 0.1, 0.2))
+)
+
+data_raw <- rbind(d1, d2, d3, d4)
+
+data_raw <- data_raw[sample(nrow(data_raw)), ]
+
+dt_table <- table(data_raw$Pekerjaan, data_raw$Genre)
+print(dt_table)
+```
+
+## Uji Chi-Squared
+
+```{r}
+chisq <- chisq.test(dt_table)
+chisq
+```
+
+Karena p-value < 0.05, maka tolak H0. Artinya terdapat hubungan yang signifikan antara Status Pekerjaan dan pilihan Genre Film, sehingga layak dilanjutkan ke Analisis Korespondensi.
+
+## Analisis Korespondensi
+
+```{r}
+res.ca <- CA(dt_table, graph = FALSE)
+
+summary(res.ca)
+```
+
+Seperti hasil Chi-Squared sebelumnya, disini pun p-value < 0,05. Dari tabel Eigenvalues diatas juga dapat dilihat, bahwa dimensi 2 dapat mempresentasikan sekitar 83,8% dari data awal yang mana ini bagus karena tak banyak informasi yang kebuang. 
+
+## Biplot CA
+
+```{r}
+fviz_ca_biplot(res.ca, 
+               repel = TRUE,
+               title = "Biplot Analisis Korespondensi: Status Pekerjaan vs Genre Film",
+               col.row = "blue",
+               col.col = "red")
+```
+
+Kelompok Pensiunan dan genre Drama berada sangat jauh dari yang lain. Ini menunjukkan bahwa kelompok ini memiliki preferensi yang paling kuat dibanding kelompok lain. Titik Freelancer dan Action hampir berimpit di kuadran kiri atas, artinya hampir seluruh responden Freelancer memilih Action sebagai preferensi tontonan utama mereka. Sedangkan Mahasiswa memilih Horror sebagai preferensi tontonan mereka, yang terlihat dari titik mereka yang berdekatan di kiri bawah. Dan untuk Karyawan, mereka memilih sci-fi sebagai tontonan mereka.
+
+Dari hasil biplot diatas dapat diketahui bahwa setiap profesi memiliki selera genre yang berbeda total, sehingga strategi pemasaran film bisa dilakukan secara terpisah untuk setiap segmen profesi ini. Tetapi hal ini dapat terjadi juga karena data yang digenerate pada tugas kali ini sudah diatur agar tiap pekerjaan berhubungan kuat dengan salah satu genre. 
